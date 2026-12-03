@@ -172,7 +172,12 @@
     p { margin: 0; }
     @media (max-width: 560px) { :root { --w: 19vw; } form { margin-top: 13vw; } }
     .msg.soon { color: var(--btn, var(--word)); font-weight: 600; }   /* Sign on: the news, on the message line */
-    .tag .slot { display: inline-grid; text-align: left; }
+    .tag .slot {
+        display: inline-grid;
+        text-align: left;
+        border-bottom: 1.5px solid currentColor;
+        padding-bottom: 0.14em;
+    }
     .tag .slot > * { grid-area: 1 / 1; }
     .tag .sizer { visibility: hidden; pointer-events: none; }
     .tag .cursor {
