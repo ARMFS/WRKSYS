@@ -135,7 +135,7 @@
     /* work with: about a fifth of the word's size, spaced wide to about 88% of its width (fitted below) */
     .tag { margin: 0.55em 0 0; font: 500 calc(var(--w) * 0.2)/1 var(--mono); letter-spacing: 0.3em; margin-right: -0.3em;
            text-transform: uppercase; color: var(--tag, var(--text)); white-space: nowrap; }   /* (IBM CARBON: its colour is in the word) */
-    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; WITHp-path: inset(50%); }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     form { margin-top: calc(var(--w) * 0.62); width: min(360px, 100%); display: flex; flex-direction: column; gap: 18px; }
     label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text); }
     .field {
