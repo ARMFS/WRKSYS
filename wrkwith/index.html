@@ -55,7 +55,7 @@
     }
     * { box-sizing: border-box; }
     body {
-        margin: 0; min-height: 100vh; padding: 32px 24px; display: grid; grid-template-rows: 1fr auto; place-items: center;
+        margin: 0; min-height: 100vh; min-height: 100dvh; padding: 32px 24px; display: grid; grid-template-rows: 1fr auto; place-items: center;
         background: var(--page); color: var(--text); font: 500 16px/1.5 var(--mono);
         -webkit-font-smoothing: antialiased; position: relative; isolation: isolate; overflow-x: hidden;
     }
@@ -165,9 +165,20 @@
     .oia a { color: var(--quiet); text-decoration: none; }
     .oia a b { transition: color 0.12s; }
     .oia a:hover, .oia a:focus-visible, .oia a:hover b, .oia a:focus-visible b { color: var(--tag, var(--word)); outline: none; }
+    /* a phone (user, 2026-12-03: "the bottom bar on mobile looks weird"): a status line still, not three lines in the middle.
+       SYSTEM: on the left and the clock on the right, the third part under them on the left (the clock on its own line
+       when even those two don't fit). The scene fades out above it, so nothing is drawn behind its words. The page's
+       height is 100dvh above: on the iPhone 100vh runs under Safari's toolbar and hid the line. */
     @media (max-width: 640px) {
-        .oia { grid-template-columns: 1fr; justify-items: center; gap: 4px; text-align: center; }
-        .oia .clock { justify-self: center; }
+        .oia { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 2ch; }
+        .oia .clock { order: 1; margin-left: auto; }
+        .oia .powered { order: 2; flex-basis: 100%; }
+        .cubes {
+            -webkit-mask: linear-gradient(to top, transparent 100px, #000 160px), repeating-linear-gradient(to bottom, #000 0 2px, rgb(0 0 0 / 0.78) 2px 3px);
+            -webkit-mask-composite: source-in;
+            mask: linear-gradient(to top, transparent 100px, #000 160px), repeating-linear-gradient(to bottom, #000 0 2px, rgb(0 0 0 / 0.78) 2px 3px);
+            mask-composite: intersect;
+        }
     }
     p { margin: 0; }
     @media (max-width: 560px) { :root { --w: 19vw; } form { margin-top: 13vw; } }
