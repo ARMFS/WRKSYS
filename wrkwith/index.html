@@ -335,11 +335,12 @@
     if (sizerEl) {
         sizerEl.textContent = WORDS.reduce(function (a, b) { return a.length >= b.length ? a : b; }, '');
     }
-    // WORK WITH ___ as wide as WRKWITH: WORK under its left edge, the end of the line under its right (user, 2026-12-03:
-    // "Yes, fit it"; with the longer words it ran past both sides). Fitted to the letters as drawn, not their boxes: a
-    // letter's box has a little room at its sides, and the H's ran the line past the H (user's picture, 2026-12-03).
-    // The spacing and the shift are fitted once the fonts are in, in em so they stay fitted when the window changes size
-    // (both grow with --w). Every letter has the spacing after it, the last too.
+    // WORK WITH ___ as wide as WRKWITH (user, 2026-12-03: "Yes, fit it"; with the longer words it ran past both sides),
+    // fitted to the letters as drawn, not their boxes (a letter's box has a little room at its sides). Moved to the right
+    // so that WORK starts where the W's first upstroke, carried down, meets the top of WORK (user's drawing, 2026-12-03:
+    // "i feel like this is better"); the line under the word ends that much past the H. The spacing and the shift are
+    // fitted once the fonts are in, in em so they stay fitted when the window changes size (both grow with --w). Every
+    // letter has the spacing after it, the last too.
     document.fonts.ready.then(function () {
         var mark = document.querySelector('.mark'), tag = document.querySelector('.tag');
         var pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -365,6 +366,10 @@
             left = Math.min(left, x + i[0]); right = Math.max(right, x + i[1]);
         });
         if (!isFinite(left) || !(right > left)) { var r = mark.getBoundingClientRect(); left = r.left; right = r.right; }
+        // the W's upstroke carried down meets the top of WORK 0.145 of the logo's size to the right of the W: measured on the
+        // drawn W, in WebKit and Chrome (its slope and the gap down to WORK both grow with --w)
+        var lean = 0.145 * parseFloat(getComputedStyle(mark).fontSize);
+        left += lean; right += lean;
         var size = parseFloat(getComputedStyle(tag).fontSize);
         var lead = ink(tag, 'W')[0];   // the W of WORK, from the left of its box
         var letters = ('work with ' + sizerEl.textContent).length;
