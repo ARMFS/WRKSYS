@@ -166,13 +166,13 @@
     .oia a b { transition: color 0.12s; }
     .oia a:hover, .oia a:focus-visible, .oia a:hover b, .oia a:focus-visible b { color: var(--tag, var(--word)); outline: none; }
     /* a phone (user, 2026-12-03: "the bottom bar on mobile looks weird"): a status line still, not three lines in the middle.
-       SYSTEM: on the left and the clock on the right, the third part under them on the left (the clock on its own line
-       when even those two don't fit). The scene fades out above it, so nothing is drawn behind its words. The page's
-       height is 100dvh above: on the iPhone 100vh runs under Safari's toolbar and hid the line. */
+       No clock (user: "i dont need the time on mobile"), and the short words, one line (user: "just do SYSTEM: WRKWITH
+       WRKSYS.COM"): SYSTEM: WRKWITH on the left, WRKSYS.COM on the right; the rest of the words (.full) on wider screens
+       only. The scene fades out above it, so nothing is drawn behind its words.
+       The page's height is 100dvh above: on the iPhone 100vh runs under Safari's toolbar and hid the line. */
     @media (max-width: 640px) {
         .oia { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 2ch; }
-        .oia .clock { order: 1; margin-left: auto; }
-        .oia .powered { order: 2; flex-basis: 100%; }
+        .oia .clock, .oia .full { display: none; }
         .cubes {
             -webkit-mask: linear-gradient(to top, transparent 100px, #000 160px), repeating-linear-gradient(to bottom, #000 0 2px, rgb(0 0 0 / 0.78) 2px 3px);
             -webkit-mask-composite: source-in;
@@ -297,8 +297,8 @@
     </form>-->
 </main>
 <div class="oia">
-    <span class="system">System: <b>WRKWITH.COM</b></span>
-    <a class="powered" href="https://wrksys.com">Powered by <b>WRKSYS.COM</b></a>
+    <span class="system">System: <b>WRKWITH<span class="full">.COM</span></b></span>
+    <a class="powered" href="https://wrksys.com"><span class="full">Powered by </span><b>WRKSYS.COM</b></a>
     <span class="clock" id="clock">&nbsp;</span>
 </div>
 <script>
