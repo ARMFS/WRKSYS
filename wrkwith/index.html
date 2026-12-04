@@ -336,15 +336,43 @@
         sizerEl.textContent = WORDS.reduce(function (a, b) { return a.length >= b.length ? a : b; }, '');
     }
     // WORK WITH ___ as wide as WRKWITH: WORK under its left edge, the end of the line under its right (user, 2026-12-03:
-    // "Yes, fit it"; with the longer words it ran past both sides). Its spacing fitted once the fonts are in, in em so it
-    // stays fitted when the window changes size (both grow with --w). Every letter has the spacing after it, the last too.
+    // "Yes, fit it"; with the longer words it ran past both sides). Fitted to the letters as drawn, not their boxes: a
+    // letter's box has a little room at its sides, and the H's ran the line past the H (user's picture, 2026-12-03).
+    // The spacing and the shift are fitted once the fonts are in, in em so they stay fitted when the window changes size
+    // (both grow with --w). Every letter has the spacing after it, the last too.
     document.fonts.ready.then(function () {
         var mark = document.querySelector('.mark'), tag = document.querySelector('.tag');
+        var pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        // where the letters' ink starts and ends, from the left of el's box. Drawn off screen and looked at: Safari's
+        // measureText gives only the box, not the ink.
+        function ink(el, text) {
+            var cs = getComputedStyle(el), size = parseFloat(cs.fontSize), font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+            var k = 2, pad = Math.ceil(size / 2), w, h, data, x, lo = Infinity, hi = -Infinity, i;
+            pen.font = font;
+            var advance = pen.measureText(text).width;
+            w = Math.ceil(advance + 2 * pad) * k; h = Math.ceil(size * 2) * k;
+            pen.canvas.width = w; pen.canvas.height = h;   // a new size clears the drawing and the font
+            pen.font = font; pen.setTransform(k, 0, 0, k, 0, 0); pen.fillText(text, pad, size * 1.4);
+            try { data = pen.getImageData(0, 0, w, h).data; } catch (e) { return [0, advance]; }
+            for (i = 3; i < data.length; i += 4) {
+                if (data[i] >= 128) { x = ((i - 3) / 4) % w; if (x < lo) lo = x; if (x > hi) hi = x; }
+            }
+            return hi >= lo ? [lo / k - pad, (hi + 1) / k - pad] : [0, advance];
+        }
+        var left = Infinity, right = -Infinity;
+        Array.prototype.forEach.call(mark.children, function (span) {
+            var x = span.getBoundingClientRect().left, i = ink(span, span.textContent);
+            left = Math.min(left, x + i[0]); right = Math.max(right, x + i[1]);
+        });
+        if (!isFinite(left) || !(right > left)) { var r = mark.getBoundingClientRect(); left = r.left; right = r.right; }
         var size = parseFloat(getComputedStyle(tag).fontSize);
+        var lead = ink(tag, 'W')[0];   // the W of WORK, from the left of its box
         var letters = ('work with ' + sizerEl.textContent).length;
         tag.style.letterSpacing = '0px'; tag.style.marginRight = '0px';
         var bare = tag.getBoundingClientRect().width;
-        tag.style.letterSpacing = Math.max(0, (mark.getBoundingClientRect().width - bare) / letters / size) + 'em';
+        tag.style.letterSpacing = Math.max(0, (right - left + lead - bare) / letters / size) + 'em';
+        tag.style.position = 'relative';
+        tag.style.left = (left - lead - tag.getBoundingClientRect().left) / size + 'em';
     });
     // the words type on every device, Reduce Motion on or off (user, 2026-12-03: "the words dont animate on my iphone").
     // Reduce Motion (iPhone: Settings, Accessibility, Motion) turned the typing off and froze it on the first word. It's
