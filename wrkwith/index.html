@@ -132,7 +132,7 @@
         text-transform: uppercase;
         color: var(--word);
     }
-    /* work with: about a fifth of the word's size, spaced wide to about 88% of its width (fitted below) */
+    /* work with: about a fifth of the word's size, spaced to the word's full width (fitted below) */
     .tag { margin: 0.55em 0 0; font: 500 calc(var(--w) * 0.2)/1 var(--mono); letter-spacing: 0.3em; margin-right: -0.3em;
            text-transform: uppercase; color: var(--tag, var(--text)); white-space: nowrap; }   /* (IBM CARBON: its colour is in the word) */
     .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -328,7 +328,6 @@
     var n = pool[Math.floor(Math.random() * pool.length)];
     document.body.insertBefore(document.getElementById('scene-' + n).content.cloneNode(true), document.body.firstChild);
     try { localStorage.setItem('wrkWITH-scene', String(n)); } catch (e) {}
-    // the line under the word spans about 88% of its width: its spacing fitted once the fonts are in
     // rotating tagline: terminal backspace & retype, width locked to the longest word
     var WORDS = ['clients', 'companies', 'orders', 'invoices', 'products', 'leads', 'contacts', 'accounts', 'deals', 'projects', 'tickets', 'payments', 'policies', 'donations', 'vendors', 'members'];    var wordEl = document.getElementById('tag-word');
     var cursorEl = document.getElementById('tag-cursor');
@@ -336,15 +335,16 @@
     if (sizerEl) {
         sizerEl.textContent = WORDS.reduce(function (a, b) { return a.length >= b.length ? a : b; }, '');
     }
-    // the line under the word spans about 88% of its width: its spacing fitted once the fonts are in
+    // WORK WITH ___ as wide as WRKWITH: WORK under its left edge, the end of the line under its right (user, 2026-12-03:
+    // "Yes, fit it"; with the longer words it ran past both sides). Its spacing fitted once the fonts are in, in em so it
+    // stays fitted when the window changes size (both grow with --w). Every letter has the spacing after it, the last too.
     document.fonts.ready.then(function () {
         var mark = document.querySelector('.mark'), tag = document.querySelector('.tag');
         var size = parseFloat(getComputedStyle(tag).fontSize);
         var letters = ('work with ' + sizerEl.textContent).length;
         tag.style.letterSpacing = '0px'; tag.style.marginRight = '0px';
         var bare = tag.getBoundingClientRect().width;
-        var em = Math.min(0.5, Math.max(0.15, (mark.getBoundingClientRect().width * 0.88 - bare) / (letters - 1) / size));
-        tag.style.letterSpacing = em + 'em'; tag.style.marginRight = -em + 'em';
+        tag.style.letterSpacing = Math.max(0, (mark.getBoundingClientRect().width - bare) / letters / size) + 'em';
     });
     // the words type on every device, Reduce Motion on or off (user, 2026-12-03: "the words dont animate on my iphone").
     // Reduce Motion (iPhone: Settings, Accessibility, Motion) turned the typing off and froze it on the first word. It's
